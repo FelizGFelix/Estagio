@@ -30,12 +30,12 @@ class PersonagemEBackEnd():
     def __init__(self):
         self.nome = ""
         self.mesa = ""
+        self.raca = ""
+        self.habilidade_raca = []
         self.classe = ""
         self.habilidade_classe = []
         self.hp = ""
         self.mp = ""
-        self.xp = ""
-        self.level = ""
         self.forca = ""
         self.agilidade = ""
         self.resistencia = ""
@@ -59,9 +59,27 @@ class PersonagemEBackEnd():
 
         print(self.nome, self.mesa)
 
+    def confirmar_raca(self):
+        self.raca = self.raca_char_entry.get().upper()
+        self.quant_hab_raca_personagem = self.quant_hab_raca_entry.get()
+
+        print(self.raca, self.quant_hab_raca_personagem)
+
+    def habilidades_raca_registrar(self):
+        nome = self.nome_habilidade_raca.get().strip().upper()
+        descricao = self.oque_faz_habilidade_raca.get().strip()
+
+        if not (nome and descricao):
+            return False
+
+        self.habilidade_raca.append({nome: descricao})
+
+        print(self.habilidade_raca)
+        return True
+
     def confirmar_classe(self):
         self.classe = self.classe_char_entry.get().upper()
-        self.quant_hab_classe_personagem = self.quant_hab_classe_entry.get().upper()
+        self.quant_hab_classe_personagem = self.quant_hab_classe_entry.get()
 
         print(self.classe, self.quant_hab_classe_personagem)
 
@@ -78,15 +96,110 @@ class PersonagemEBackEnd():
         return True
     
     def status_registrar(self):
-        self.forca = self.forca_entry.get()
-        self.agilidade = self.agilidade_entry.get()
-        self.resistencia = self.resistencia_entry.get()
-        self.armadura = self.armadura_entry.get()
-        self.pdf = self.pdf_entry.get()
-        self.inteligencia = self.inteligencia_entry.get()
+        self.forca = int(self.forca_entry.get())
+        self.agilidade = int(self.agilidade_entry.get())
+        self.resistencia = int(self.resistencia_entry.get())
+        self.armadura = int(self.armadura_entry.get())
+        self.pdf = int(self.pdf_entry.get())
+        self.inteligencia = int(self.inteligencia_entry.get())
 
         print(self.forca, self.agilidade, self.resistencia, self.armadura, self.pdf, self.inteligencia)
         return True
+    
+    def confirmar_quant_vantagens(self):
+        self.quant_vantagens_personagem = self.quant_hab_vantagens_entry.get()
+
+    def vantagens_registrar(self):
+        nome = self.nome_vantagem.get().strip().upper()
+        descricao = self.oque_faz_vantagem.get().strip()
+
+        if not (nome and descricao):
+            return False
+
+        self.vantagens.append({nome: descricao})
+
+        print(self.vantagens)
+        return True
+    
+    def confirmar_quant_desvantagens(self):
+        self.quant_desvantagens_personagem = self.quant_desvantagens_entry.get()
+
+    def desvantagens_registrar(self):
+        nome = self.nome_desvantagem.get().strip().upper()
+        descricao = self.oque_faz_desvantagem.get().strip()
+
+        if not (nome and descricao):
+            return False
+
+        self.desvantagens.append({nome: descricao})
+
+        print(self.desvantagens)
+        return True
+
+    def confirmar_quant_pericias(self):
+        self.quant_pericias_personagem = self.quant_pericias_entry.get()
+
+    def pericias_registrar(self):
+        nome = self.nome_pericia.get().strip().upper()
+
+        if not nome:
+            return False
+
+        self.pericias.append(nome)
+
+        print(self.pericias)
+        return True
+
+    def confirmar_quant_itens(self):
+        self.quant_itens_personagem = self.quant_itens_entry.get()
+
+    def itens_registrar(self):
+        nome = self.nome_item.get().strip().upper()
+        descricao = self.oque_faz_item.get().strip()
+
+        if not (nome and descricao):
+            return False
+
+        self.itens.append({nome: descricao})
+
+        print(self.itens)
+        return True
+    
+    def ficha_gerada(self):
+
+        self.hp = 5 * self.resistencia
+
+        if self.hp == 0:
+            self.hp = 1
+
+        self.mp = 5 * self.inteligencia
+
+        if self.mp == 0:
+            self.mp = 1
+
+        self.ficha = {
+            "Nome" : self.nome,
+            "Mesa" : self.mesa,
+            "Raça" : self.raca,
+            "Habilidades de raça" : self.habilidade_raca,
+            "Classe" : self.classe,
+            "Habilidade de classe" : self.habilidade_classe,
+            "HP" : self.hp,
+            "MP" : self.mp,
+            "Força" : self.forca,
+            "Agilidade" : self.agilidade,
+            "Resistência" : self.resistencia,
+            "Armadura" : self.armadura,
+            "PDF" : self.pdf,
+            "Inteligência" : self.inteligencia,
+            "Vantagens" : self.vantagens,
+            "Desvantagens" : self.desvantagens,
+            "Pericias" : self.pericias,
+            "Items" : self.itens
+        }
+
+        for i, y in self.ficha:
+            print(i, ":", y)
 
 class TelaLogin(ctk.CTk, PersonagemEBackEnd):
     def __init__(self):
@@ -95,6 +208,18 @@ class TelaLogin(ctk.CTk, PersonagemEBackEnd):
         self.config_mainjanela()
         self.total_habilidades = 0
         self.habilidade_atual = 0
+        self.total_vantagens = 0
+        self.vantagem_atual = 0
+        self.total_habilidades_raca = 0
+        self.habilidade_raca_atual = 0
+        self.total_desvantagens = 0
+        self.desvantagem_atual = 0
+        self.total_pericias = 0
+        self.pericias_atual = 0
+        self.total_itens = 0
+        self.item_atual = 0
+        self.tela_principal()
+        self.entries_ui = []
         
     def config_mainjanela(self):
         self.title("SISTEMA DE FICHA DO 3D&T")
@@ -155,7 +280,7 @@ class TelaLogin(ctk.CTk, PersonagemEBackEnd):
         return entry
 
     def criar_botao(self, x, y, texto, comando, largura=200, altura=70):
-        tag = f"btn_{texto}"  # tag única para cada botão
+        tag = f"btn_{texto}" 
         rect = self.canvas.create_rectangle(
             x - largura // 2, y - altura // 2,
             x + largura // 2, y + altura // 2,
@@ -189,15 +314,69 @@ class TelaLogin(ctk.CTk, PersonagemEBackEnd):
             if not (self.nome_char_entry.get().strip() and self.mesa_entry.get().strip()):
                 return
             self.confirmar_cadastro1()
-            self.limpar_janela()
-            self.texto_contorno(self.cx, 80, "INFORMAÇÕES BÁSICAS REGISTRADAS\nPROSSIGA COM A CRIAÇÃO DA FICHA:", ("Uncial Antiqua", 45))
-
-            self.classe_char_entry = self.criar_entry(self.cx, self.cy - 150, "CLASSE do seu PERSONAGEM: ", largura=700, altura=70, fonte=("Century Gothic", 28))
-            self.quant_hab_classe_entry = self.criar_entry(self.cx, self.cy - 60, "QUANTIDADE de HABILIDADES DE CLASSE do seu PERSONAGEM: ", largura=1000, altura=70, fonte=("Century Gothic", 28))
-
-            self.criar_botao(self.cx, self.cy + 90, "PROSSEGUIR", self.proxima_etapa)
+            self.tela_raca()
 
         self.btn_confirm1 = self.criar_botao(self.cx, self.cy + 110, "CONFIRMAR", confirmar)
+
+    def tela_raca(self):
+        self.limpar_janela()
+        self.texto_contorno(self.cx, 80, "INFORMAÇÕES BÁSICAS REGISTRADAS\nAGORA ESCOLHA A RAÇA:", ("Uncial Antiqua", 45))
+
+        self.raca_char_entry = self.criar_entry(self.cx, self.cy - 150, "RAÇA do seu PERSONAGEM: ", largura=700, altura=70, fonte=("Century Gothic", 28))
+        self.quant_hab_raca_entry = self.criar_entry(self.cx, self.cy - 60, "QUANTIDADE de HABILIDADES DE RAÇA do seu PERSONAGEM: ", largura=1000, altura=70, fonte=("Century Gothic", 28))
+
+        self.criar_botao(self.cx, self.cy + 90, "PROSSEGUIR", self.proxima_etapa_raca)
+
+    def proxima_etapa_raca(self):
+        if not (self.raca_char_entry.get().strip() and self.quant_hab_raca_entry.get().strip()):
+            return
+
+        self.confirmar_raca()
+
+        try:
+            self.total_habilidades_raca = int(self.quant_hab_raca_personagem)
+        except ValueError:
+            return
+
+        self.habilidade_raca = []
+        if self.total_habilidades_raca <= 0:
+            self.tela_classe()
+            return
+
+        self.habilidade_raca_atual = 1
+        self.tela_habilidade_raca()
+
+    def tela_habilidade_raca(self):
+        self.limpar_janela()
+        self.texto_contorno(
+            self.cx, 80,
+            f"HABILIDADE DE RAÇA:",
+            ("Uncial Antiqua", 45)
+        )
+
+        self.nome_habilidade_raca = self.criar_entry(self.cx, self.cy - 150, "Nome da Habilidade de Raça: ", largura=700, altura=70, fonte=("Century Gothic", 28))
+        self.oque_faz_habilidade_raca = self.criar_entry(self.cx, self.cy - 60, "O que ela faz: ", largura=1000, altura=70, fonte=("Century Gothic", 28))
+
+        self.criar_botao(self.cx, self.cy + 90, "CONFIRMAR", self.confirmar_habilidade_raca)
+
+    def confirmar_habilidade_raca(self):
+        if not self.habilidades_raca_registrar():
+            return
+
+        if self.habilidade_raca_atual < self.total_habilidades_raca:
+            self.habilidade_raca_atual += 1
+            self.tela_habilidade_raca()
+        else:
+            self.tela_classe()
+
+    def tela_classe(self):
+        self.limpar_janela()
+        self.texto_contorno(self.cx, 80, "RAÇA REGISTRADA\nPROSSIGA COM A CLASSE:", ("Uncial Antiqua", 45))
+
+        self.classe_char_entry = self.criar_entry(self.cx, self.cy - 150, "CLASSE do seu PERSONAGEM: ", largura=700, altura=70, fonte=("Century Gothic", 28))
+        self.quant_hab_classe_entry = self.criar_entry(self.cx, self.cy - 60, "QUANTIDADE de HABILIDADES DE CLASSE do seu PERSONAGEM: ", largura=1000, altura=70, fonte=("Century Gothic", 28))
+
+        self.criar_botao(self.cx, self.cy + 90, "PROSSEGUIR", self.proxima_etapa)
 
     def proxima_etapa(self):
         if not (self.classe_char_entry.get().strip() and self.quant_hab_classe_entry.get().strip()):
@@ -212,6 +391,7 @@ class TelaLogin(ctk.CTk, PersonagemEBackEnd):
 
         if self.total_habilidades <= 0:
             self.limpar_janela()
+            self.registrar_status()
             return
 
         self.habilidade_classe = []
@@ -263,10 +443,233 @@ class TelaLogin(ctk.CTk, PersonagemEBackEnd):
         
         else:
             self.limpar_janela()
-            self.tela_vantagens()
+            self.tela_quantidade_vantagens()
     
-    def tela_vantagens(self):
-        pass
+    def tela_quantidade_vantagens(self):
+        self.texto_contorno(self.cx, 80, "VANTAGENS DO PERSONAGEM", ("Uncial Antiqua", 45))
+
+        self.quant_hab_vantagens_entry = self.criar_entry(
+            self.cx, self.cy - 60, "QUANTIDADE de VANTAGENS do seu PERSONAGEM: ",
+            largura=700, altura=70, fonte=("Century Gothic", 28)
+        )
+
+        self.criar_botao(self.cx, self.cy + 140, "CONFIRMAR", self.proxima_etapa_vantagens)
+
+    def proxima_etapa_vantagens(self):
+        if not self.quant_hab_vantagens_entry.get().strip():
+            return
+
+        self.confirmar_quant_vantagens()
+
+        try:
+            self.total_vantagens = int(self.quant_vantagens_personagem)
+        except ValueError:
+            return
+
+        self.vantagens = []
+
+        if self.total_vantagens <= 0:
+            self.tela_quantidade_desvantagens()
+            return
+
+        self.vantagem_atual = 1
+        self.tela_vantagem()
+
+    def tela_vantagem(self):
+        self.limpar_janela()
+        self.texto_contorno(
+            self.cx, 80,
+            f"VANTAGEM:",
+            ("Uncial Antiqua", 45)
+        )
+
+        self.nome_vantagem = self.criar_entry(self.cx, self.cy - 150, "Nome da Vantagem: ", largura=700, altura=70, fonte=("Century Gothic", 28))
+        self.oque_faz_vantagem = self.criar_entry(self.cx, self.cy - 60, "O que ela faz: ", largura=1000, altura=70, fonte=("Century Gothic", 28))
+
+        self.criar_botao(self.cx, self.cy + 90, "CONFIRMAR", self.confirmar_vantagem)
+
+    def confirmar_vantagem(self):
+        if not self.vantagens_registrar():
+            return
+
+        if self.vantagem_atual < self.total_vantagens:
+            self.vantagem_atual += 1
+            self.tela_vantagem()
+        else:
+            self.tela_quantidade_desvantagens()
+    
+    def tela_quantidade_desvantagens(self):
+        self.limpar_janela()
+        self.texto_contorno(self.cx, 80, "DESVANTAGENS DO PERSONAGEM", ("Uncial Antiqua", 45))
+
+        self.quant_desvantagens_entry = self.criar_entry(
+            self.cx, self.cy - 60, "QUANTIDADE de DESVANTAGENS do seu PERSONAGEM: ",
+            largura=700, altura=70, fonte=("Century Gothic", 28)
+        )
+
+        self.criar_botao(self.cx, self.cy + 140, "CONFIRMAR", self.proxima_etapa_desvantagens)
+
+    def proxima_etapa_desvantagens(self):
+        if not self.quant_desvantagens_entry.get().strip():
+            return
+
+        self.confirmar_quant_desvantagens()
+
+        try:
+            self.total_desvantagens = int(self.quant_desvantagens_personagem)
+        except ValueError:
+            return
+
+        self.desvantagens = []
+
+        if self.total_desvantagens <= 0:
+            self.tela_quantidade_pericias()
+            return
+
+        self.desvantagem_atual = 1
+        self.tela_desvantagem()
+
+    def tela_desvantagem(self):
+        self.limpar_janela()
+        self.texto_contorno(
+            self.cx, 80,
+            f"DESVANTAGEM:",
+            ("Uncial Antiqua", 45)
+        )
+
+        self.nome_desvantagem = self.criar_entry(self.cx, self.cy - 150, "Nome da Desvantagem: ", largura=700, altura=70, fonte=("Century Gothic", 28))
+        self.oque_faz_desvantagem = self.criar_entry(self.cx, self.cy - 60, "O que ela faz: ", largura=1000, altura=70, fonte=("Century Gothic", 28))
+
+        self.criar_botao(self.cx, self.cy + 90, "CONFIRMAR", self.confirmar_desvantagem)
+
+    def confirmar_desvantagem(self):
+        if not self.desvantagens_registrar():
+            return
+
+        if self.desvantagem_atual < self.total_desvantagens:
+            self.desvantagem_atual += 1
+            self.tela_desvantagem()
+        else:
+            self.tela_quantidade_pericias()
+
+    def tela_quantidade_pericias(self):
+        self.limpar_janela()
+        self.texto_contorno(self.cx, 80, "PERÍCIAS DO PERSONAGEM", ("Uncial Antiqua", 45))
+
+        self.quant_pericias_entry = self.criar_entry(
+            self.cx, self.cy - 60, "QUANTIDADE de PERÍCIAS do seu PERSONAGEM: ",
+            largura=700, altura=70, fonte=("Century Gothic", 28)
+        )
+
+        self.criar_botao(self.cx, self.cy + 140, "CONFIRMAR", self.proxima_etapa_pericias)
+
+    def proxima_etapa_pericias(self):
+        if not self.quant_pericias_entry.get().strip():
+            return
+
+        self.confirmar_quant_pericias()
+
+        try:
+            self.total_pericias = int(self.quant_pericias_personagem)
+        except ValueError:
+            return
+
+        self.pericias = []
+
+        if self.total_pericias <= 0:
+            self.tela_quantidade_itens()
+            return
+
+        self.pericias_atual = 1
+        self.tela_pericia()
+
+    def tela_pericia(self):
+        self.limpar_janela()
+        self.texto_contorno(
+            self.cx, 80,
+            f"PERÍCIA:",
+            ("Uncial Antiqua", 45)
+        )
+
+        self.nome_pericia = self.criar_entry(self.cx, self.cy - 150, "Nome da Perícia: ", largura=700, altura=70, fonte=("Century Gothic", 28))
+
+        self.criar_botao(self.cx, self.cy + 90, "CONFIRMAR", self.confirmar_pericia)
+
+    def confirmar_pericia(self):
+        if not self.pericias_registrar():
+            return
+
+        if self.pericias_atual < self.total_pericias:
+            self.pericias_atual += 1
+            self.tela_pericia()
+        else:
+            self.tela_quantidade_itens()
+
+    def tela_quantidade_itens(self):
+        self.limpar_janela()
+        self.texto_contorno(self.cx, 80, "ITENS DO PERSONAGEM", ("Uncial Antiqua", 45))
+
+        self.quant_itens_entry = self.criar_entry(
+            self.cx, self.cy - 60, "QUANTIDADE de ITENS do seu PERSONAGEM: ",
+            largura=700, altura=70, fonte=("Century Gothic", 28)
+        )
+
+        self.criar_botao(self.cx, self.cy + 140, "CONFIRMAR", self.proxima_etapa_itens)
+
+    def proxima_etapa_itens(self):
+        if not self.quant_itens_entry.get().strip():
+            return
+
+        self.confirmar_quant_itens()
+
+        try:
+            self.total_itens = int(self.quant_itens_personagem)
+        except ValueError:
+            return
+
+        self.itens = []
+
+        if self.total_itens <= 0:
+            self.tela_final()
+            return
+
+        self.item_atual = 1
+        self.tela_item()
+
+    def tela_item(self):
+        self.limpar_janela()
+        self.texto_contorno(
+            self.cx, 80,
+            f"ITEMs:",
+            ("Uncial Antiqua", 45)
+        )
+
+        self.nome_item = self.criar_entry(self.cx, self.cy - 150, "Nome do Item: ", largura=700, altura=70, fonte=("Century Gothic", 28))
+        self.oque_faz_item = self.criar_entry(self.cx, self.cy - 60, "O que ele faz: ", largura=1000, altura=70, fonte=("Century Gothic", 28))
+
+        self.criar_botao(self.cx, self.cy + 90, "CONFIRMAR", self.confirmar_item)
+
+    def confirmar_item(self):
+        if not self.itens_registrar():
+            return
+
+        if self.item_atual < self.total_itens:
+            self.item_atual += 1
+            self.tela_item()
+        else:
+            self.tela_final()
+
+    def tela_final(self):
+        self.limpar_janela()
+        self.texto_contorno(self.cx, 80, "FICHA CRIADA!", ("Uncial Antiqua", 60))
+
+        self.ficha_gerada()
+
+        self.criar_botao(self.cx, self.cy + 90, "VOLTAR", self.voltar_ao_inicio)
+
+    def voltar_ao_inicio(self):
+        PersonagemEBackEnd.__init__(self)
+        self.tela_principal()
 
     def ver_ficha(self):
         self.limpar_janela()
