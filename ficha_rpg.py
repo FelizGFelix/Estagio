@@ -54,13 +54,36 @@ class PersonagemEBackEnd():
         self.cursor.execute("CREATE TABLE IF NOT EXISTS ficha_personagem ()")
 
     def confirmar_cadastro1(self):
-        pass
+        self.nome = self.nome_char_entry.get().upper()
+        self.mesa = self.mesa_entry.get().upper()
+
+        print(self.nome, self.mesa)
+
+    def confirmar_classe(self):
+        self.classe = self.classe_char_entry.get().upper()
+        self.quant_hab_classe_personagem = self.quant_hab_classe_entry.get().upper()
+
+        print(self.classe, self.quant_hab_classe_personagem)
+
+    def habilidades_classe_registrar(self):
+        nome = self.nome_habilidade.get().strip().upper()
+        descricao = self.oque_faz_habilidade.get().strip()
+
+        if not (nome and descricao):
+            return False
+
+        self.habilidade_classe.append({nome : descricao})
+
+        print(self.habilidade_classe)
+        return True
 
 class TelaLogin(ctk.CTk, PersonagemEBackEnd):
     def __init__(self):
         super().__init__()
         self.entries_ui = []
         self.config_mainjanela()
+        self.total_habilidades = 0
+        self.habilidade_atual = 0
         
     def config_mainjanela(self):
         self.title("SISTEMA DE FICHA DO 3D&T")
@@ -151,7 +174,61 @@ class TelaLogin(ctk.CTk, PersonagemEBackEnd):
         self.nome_char_entry = self.criar_entry(self.cx, self.cy - 80, "NOME do seu PERSONAGEM: ",largura=700, altura=70, fonte=("Century Gothic", 28))
         self.mesa_entry = self.criar_entry(self.cx, self.cy + 20, "NOME da MESA: ",largura=700, altura=70, fonte=("Century Gothic", 28))
 
-        self.btn_confirm1 = self.criar_botao(self.cx, self.cy + 110, "CONFIRMAR", self.confirmar_cadastro1)
+        def confirmar():
+            if not (self.nome_char_entry.get().strip() and self.mesa_entry.get().strip()):
+                return
+            self.confirmar_cadastro1()
+            self.limpar_janela()
+            self.texto_contorno(self.cx, 80, "INFORMAÇÕES BÁSICAS REGISTRADAS\nPROSSIGA COM A CRIAÇÃO DA FICHA:", ("Uncial Antiqua", 45))
+
+            self.classe_char_entry = self.criar_entry(self.cx, self.cy - 150, "CLASSE do seu PERSONAGEM: ", largura=700, altura=70, fonte=("Century Gothic", 28))
+            self.quant_hab_classe_entry = self.criar_entry(self.cx, self.cy - 60, "QUANTIDADE de HABILIDADES DE CLASSE do seu PERSONAGEM: ", largura=1000, altura=70, fonte=("Century Gothic", 28))
+
+            self.criar_botao(self.cx, self.cy + 90, "PROSSEGUIR", self.proxima_etapa)
+
+        self.btn_confirm1 = self.criar_botao(self.cx, self.cy + 110, "CONFIRMAR", confirmar)
+
+    def proxima_etapa(self):
+        if not (self.classe_char_entry.get().strip() and self.quant_hab_classe_entry.get().strip()):
+            return
+
+        self.confirmar_classe()
+
+        try:
+            self.total_habilidades = int(self.quant_hab_classe_personagem)
+        except ValueError:
+            return
+
+        if self.total_habilidades <= 0:
+            self.limpar_janela()
+            return
+
+        self.habilidade_classe = []
+        self.habilidade_atual = 1
+        self.tela_habilidade()
+
+    def tela_habilidade(self):
+        self.limpar_janela()
+        self.texto_contorno(
+            self.cx, 80,
+            f"HABILIDADE DE CLASSE {self.habilidade_atual} de {self.total_habilidades}",
+            ("Uncial Antiqua", 45)
+        )
+
+        self.nome_habilidade = self.criar_entry(self.cx, self.cy - 150, "Nome da Habilidade de Classe: ", largura=700, altura=70, fonte=("Century Gothic", 28))
+        self.oque_faz_habilidade = self.criar_entry(self.cx, self.cy - 60, "O que ela faz: ", largura=1000, altura=70, fonte=("Century Gothic", 28))
+
+        self.criar_botao(self.cx, self.cy + 90, "CONFIRMAR", self.confirmar_habilidade)
+
+    def confirmar_habilidade(self):
+        if not self.habilidades_classe_registrar():
+            return
+
+        if self.habilidade_atual < self.total_habilidades:
+            self.habilidade_atual += 1
+            self.tela_habilidade()    
+        else:
+            self.limpar_janela()
 
     def ver_ficha(self):
         self.limpar_janela()
