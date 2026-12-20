@@ -51,11 +51,32 @@ class PersonagemEBackEnd():
     def banco_dados(self):
         self.cursor = conexao.cursor()
 
-        self.cursor.execute("CREATE TABLE IF NOT EXISTS ficha_personagem ()")
+        self.cursor.execute("""
+            CREATE TABLE IF NOT EXISTS ficha_personagem (
+                Nome VARCHAR(100) PRIMARY KEY,
+                Mesa VARCHAR(100),
+                Raca VARCHAR(100),
+                HabilidadeRaca JSON,
+                Classe VARCHAR(100),
+                HabilidadeClasse JSON,
+                HP INT,
+                MP INT,
+                Forca INT,
+                Agilidade INT,
+                Resistencia INT,
+                Armadura INT,
+                PDF INT,
+                Inteligencia INT,
+                Vantagens JSON,
+                Desvantagens JSON,
+                Pericias JSON,
+                Itens JSON
+            )
+        """)
 
     def confirmar_cadastro1(self):
-        self.nome = self.nome_char_entry.get().upper()
-        self.mesa = self.mesa_entry.get().upper()
+        self.nome = self.nome_char_entry.get().strip().upper()
+        self.mesa = self.mesa_entry.get().strip().upper()
 
         print(self.nome, self.mesa)
 
@@ -96,12 +117,15 @@ class PersonagemEBackEnd():
         return True
     
     def status_registrar(self):
-        self.forca = int(self.forca_entry.get())
-        self.agilidade = int(self.agilidade_entry.get())
-        self.resistencia = int(self.resistencia_entry.get())
-        self.armadura = int(self.armadura_entry.get())
-        self.pdf = int(self.pdf_entry.get())
-        self.inteligencia = int(self.inteligencia_entry.get())
+        try:
+            self.forca = int(self.forca_entry.get())
+            self.agilidade = int(self.agilidade_entry.get())
+            self.resistencia = int(self.resistencia_entry.get())
+            self.armadura = int(self.armadura_entry.get())
+            self.pdf = int(self.pdf_entry.get())
+            self.inteligencia = int(self.inteligencia_entry.get())
+        except ValueError:
+            return False
 
         print(self.forca, self.agilidade, self.resistencia, self.armadura, self.pdf, self.inteligencia)
         return True
@@ -198,12 +222,97 @@ class PersonagemEBackEnd():
             "Items" : self.itens
         }
 
-        for i, y in self.ficha:
+        for i, y in self.ficha.items():
             print(i, ":", y)
+
+        sql = """
+            INSERT INTO ficha_personagem
+            (Nome, Mesa, Raca, HabilidadeRaca, Classe, HabilidadeClasse,
+            HP, MP, Forca, Agilidade, Resistencia, Armadura, PDF, Inteligencia,
+            Vantagens, Desvantagens, Pericias, Itens)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        """
+
+        valores = (
+            self.nome,
+            self.mesa,
+            self.raca,
+            json.dumps(self.habilidade_raca, ensure_ascii=False),
+            self.classe,
+            json.dumps(self.habilidade_classe, ensure_ascii=False),
+            self.hp,
+            self.mp,
+            self.forca,
+            self.agilidade,
+            self.resistencia,
+            self.armadura,
+            self.pdf,
+            self.inteligencia,
+            json.dumps(self.vantagens, ensure_ascii=False),
+            json.dumps(self.desvantagens, ensure_ascii=False),
+            json.dumps(self.pericias, ensure_ascii=False),
+            json.dumps(self.itens, ensure_ascii=False),
+        )
+
+        self.cursor.execute(sql, valores)
+        conexao.commit()
+
+        self.cursor.execute("SELECT * FROM ficha_personagem WHERE Nome = %s", (self.nome,))
+        linha = self.cursor.fetchone()
+
+        pericias = json.loads(linha[16])
+
+    def carregar_ficha(self, nome):
+        self.cursor.execute("SELECT * FROM ficha_personagem WHERE Nome = %s", (nome,))
+        linha = self.cursor.fetchone()
+
+        if linha is None:
+            return None
+
+        def lista(valor):
+            if isinstance(valor, (str, bytes)):
+                return json.loads(valor)
+            return valor if valor is not None else []
+
+        return {
+            "Nome": linha[0],
+            "Mesa": linha[1],
+            "Raça": linha[2],
+            "Habilidades de raça": lista(linha[3]),
+            "Classe": linha[4],
+            "Habilidade de classe": lista(linha[5]),
+            "HP": linha[6],
+            "MP": linha[7],
+            "Força": linha[8],
+            "Agilidade": linha[9],
+            "Resistência": linha[10],
+            "Armadura": linha[11],
+            "PDF": linha[12],
+            "Inteligência": linha[13],
+            "Vantagens": lista(linha[14]),
+            "Desvantagens": lista(linha[15]),
+            "Pericias": lista(linha[16]),
+            "Items": lista(linha[17]),
+        }
+
+    def salvar_ficha_arquivo(self, ficha):
+        pasta_fichas = os.path.join(pasta, "fichas")
+        os.makedirs(pasta_fichas, exist_ok=True)
+
+        nome_seguro = "".join(c for c in ficha["Nome"] if c.isalnum() or c in " _-").strip()
+        caminho = os.path.join(pasta_fichas, f"{nome_seguro}.json")
+
+        with open(caminho, "w", encoding="utf-8") as arq:
+            json.dump(ficha, arq, ensure_ascii=False, indent=4)
+
+        return caminho
 
 class TelaLogin(ctk.CTk, PersonagemEBackEnd):
     def __init__(self):
         super().__init__()
+        PersonagemEBackEnd.__init__(self)
+        self.banco_dados()
+
         self.entries_ui = []
         self.config_mainjanela()
         self.total_habilidades = 0
@@ -389,12 +498,13 @@ class TelaLogin(ctk.CTk, PersonagemEBackEnd):
         except ValueError:
             return
 
+        self.habilidade_classe = []
+
         if self.total_habilidades <= 0:
             self.limpar_janela()
             self.registrar_status()
             return
 
-        self.habilidade_classe = []
         self.habilidade_atual = 1
         self.tela_habilidade()
 
@@ -662,10 +772,8 @@ class TelaLogin(ctk.CTk, PersonagemEBackEnd):
     def tela_final(self):
         self.limpar_janela()
         self.texto_contorno(self.cx, 80, "FICHA CRIADA!", ("Uncial Antiqua", 60))
-
-        self.ficha_gerada()
-
         self.criar_botao(self.cx, self.cy + 90, "VOLTAR", self.voltar_ao_inicio)
+        self.ficha_gerada()
 
     def voltar_ao_inicio(self):
         PersonagemEBackEnd.__init__(self)
@@ -673,6 +781,32 @@ class TelaLogin(ctk.CTk, PersonagemEBackEnd):
 
     def ver_ficha(self):
         self.limpar_janela()
+        self.texto_contorno(self.cx, 80, "BUSCAR FICHA", ("Uncial Antiqua", 60))
+
+        self.busca_entry = self.criar_entry(
+            self.cx, self.cy - 60, "NOME do PERSONAGEM: ",
+            largura=700, altura=70, fonte=("Century Gothic", 28)
+        )
+
+        self.criar_botao(self.cx, self.cy + 60, "BUSCAR", self.buscar_ficha)
+        self.criar_botao(self.cx, self.cy + 160, "VOLTAR", self.tela_principal)
+
+    def buscar_ficha(self):
+        nome = self.busca_entry.get().strip().upper()
+        if not nome:
+            return
+
+        self.canvas.delete("msg")
+
+        ficha = self.carregar_ficha(nome)
+
+        if ficha is None:
+            texto = "FICHA NÃO ENCONTRADA"
+        else:
+            caminho = self.salvar_ficha_arquivo(ficha)
+            texto = f"FICHA SALVA EM:\n{caminho}"
+
+        self.texto_contorno(self.cx, self.cy + 260, texto, ("Uncial Antiqua", 25), tags=("ui", "msg"))
 
 if __name__ == "__main__":
     app = TelaLogin()
