@@ -76,6 +76,17 @@ class PersonagemEBackEnd():
 
         print(self.habilidade_classe)
         return True
+    
+    def status_registrar(self):
+        self.forca = self.forca_entry.get()
+        self.agilidade = self.agilidade_entry.get()
+        self.resistencia = self.resistencia_entry.get()
+        self.armadura = self.armadura_entry.get()
+        self.pdf = self.pdf_entry.get()
+        self.inteligencia = self.inteligencia_entry.get()
+
+        print(self.forca, self.agilidade, self.resistencia, self.armadura, self.pdf, self.inteligencia)
+        return True
 
 class TelaLogin(ctk.CTk, PersonagemEBackEnd):
     def __init__(self):
@@ -211,7 +222,7 @@ class TelaLogin(ctk.CTk, PersonagemEBackEnd):
         self.limpar_janela()
         self.texto_contorno(
             self.cx, 80,
-            f"HABILIDADE DE CLASSE {self.habilidade_atual} de {self.total_habilidades}",
+            f"HABILIDADE DE CLASSE:",
             ("Uncial Antiqua", 45)
         )
 
@@ -219,6 +230,21 @@ class TelaLogin(ctk.CTk, PersonagemEBackEnd):
         self.oque_faz_habilidade = self.criar_entry(self.cx, self.cy - 60, "O que ela faz: ", largura=1000, altura=70, fonte=("Century Gothic", 28))
 
         self.criar_botao(self.cx, self.cy + 90, "CONFIRMAR", self.confirmar_habilidade)
+
+    def registrar_status(self):
+        self.forca_entry = self.criar_entry(self.cx, self.cy - 280, "Força do personagem: ", largura=700, altura=40, fonte=("Century Gothic", 28))
+        
+        self.agilidade_entry =  self.criar_entry(self.cx, self.cy - 210, "Agilidade do persongem: ", largura=700, altura=40, fonte=("Century Gothic", 28))
+
+        self.resistencia_entry = self.criar_entry(self.cx, self.cy - 140, "Resistencia do persongem: ", largura=700, altura=40, fonte=("Century Gothic", 28))
+
+        self.armadura_entry = self.criar_entry(self.cx, self.cy - 70, "Armadura do persongem: ", largura=700, altura=40, fonte=("Century Gothic", 28))
+
+        self.pdf_entry = self.criar_entry(self.cx, self.cy - 0, "PDF do persongem: ", largura=700, altura=40, fonte=("Century Gothic", 28))
+
+        self.inteligencia_entry = self.criar_entry(self.cx, self.cy + 70, "Inteligência do persongem: ", largura=700, altura=40, fonte=("Century Gothic", 28))
+
+        self.criar_botao(self.cx, self.cy + 140, "CONFIRMAR", self.confirmar_status)
 
     def confirmar_habilidade(self):
         if not self.habilidades_classe_registrar():
@@ -229,6 +255,18 @@ class TelaLogin(ctk.CTk, PersonagemEBackEnd):
             self.tela_habilidade()    
         else:
             self.limpar_janela()
+            self.registrar_status()
+
+    def confirmar_status(self):
+        if not self.status_registrar():
+            return
+        
+        else:
+            self.limpar_janela()
+            self.tela_vantagens()
+    
+    def tela_vantagens(self):
+        pass
 
     def ver_ficha(self):
         self.limpar_janela()
